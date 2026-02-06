@@ -1,0 +1,10 @@
+{
+  "id": "vaultsuggest",
+  "name": "Vault Suggest",
+  "version": "1.0.0",
+  "minAppVersion": "0.15.0",
+  "description": "Intelligent word completion suggestions learned from your vault",
+  "author": "Greg Vazzana",
+  "authorUrl": "https://github.com/gregvazzana",
+  "isDesktopOnly": false
+}
