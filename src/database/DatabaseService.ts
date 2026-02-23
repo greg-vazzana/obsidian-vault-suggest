@@ -32,12 +32,14 @@ export class DatabaseService {
 	private db: Database | null = null;
 	private SQL: SqlJsStatic | null = null;
 	private dbPath: string;
+	private pluginDir: string;
 	private app: App;
 	private isInitialized = false;
 
-	constructor(app: App, dbPath: string) {
+	constructor(app: App, dbPath: string, pluginDir: string) {
 		this.app = app;
 		this.dbPath = dbPath;
+		this.pluginDir = pluginDir;
 	}
 
 	/**
@@ -47,10 +49,19 @@ export class DatabaseService {
 		try {
 			console.log('DatabaseService: Initializing sql.js...');
 			
-			// Initialize sql.js library
-			this.SQL = await initSqlJs({
-				locateFile: (file) => `https://sql.js.org/dist/${file}`
-			});
+			// Load WASM — prefer bundled file (works offline on mobile + desktop),
+			// fall back to CDN when the file isn't present (e.g. dev workflow).
+			const wasmPath = `${this.pluginDir}/sql-wasm.wasm`;
+			const wasmExists = await this.app.vault.adapter.exists(wasmPath);
+			if (wasmExists) {
+				const wasmBuffer = await this.app.vault.adapter.readBinary(wasmPath);
+				this.SQL = await initSqlJs({ wasmBinary: wasmBuffer });
+			} else {
+				console.warn('DatabaseService: sql-wasm.wasm not found locally, loading from CDN');
+				this.SQL = await initSqlJs({
+					locateFile: (file) => `https://sql.js.org/dist/${file}`
+				});
+			}
 
 			// Try to load existing database
 			const exists = await this.app.vault.adapter.exists(this.dbPath);
@@ -79,8 +90,9 @@ export class DatabaseService {
 			console.log('DatabaseService: Initialization complete');
 			
 		} catch (error) {
+			const msg = error instanceof Error ? error.message : String(error);
 			console.error('DatabaseService: Failed to initialize', error);
-			new Notice('Failed to initialize autocomplete database');
+			new Notice(`VaultSuggest DB error: ${msg}`, 10000);
 			throw error;
 		}
 	}

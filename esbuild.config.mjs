@@ -54,14 +54,17 @@ const context = await esbuild.context({
 
 if (prod) {
 	await context.rebuild();
-	
-	// Copy manifest and styles to dist
+
+	// Copy manifest, styles, and sql.js WASM to dist
 	copyFileSync('manifest.json', `${outDir}/manifest.json`);
 	copyFileSync('styles.css', `${outDir}/styles.css`);
-	
+	copyFileSync('node_modules/sql.js/dist/sql-wasm.wasm', `${outDir}/sql-wasm.wasm`);
+
 	console.log(`\nBuild complete! Files are in ${outDir}/`);
 	process.exit(0);
 } else {
+	// Copy WASM to root so it's available in the vault plugin directory during dev
+	copyFileSync('node_modules/sql.js/dist/sql-wasm.wasm', 'sql-wasm.wasm');
 	await context.watch();
 }
 

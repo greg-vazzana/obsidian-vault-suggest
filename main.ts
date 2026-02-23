@@ -6,7 +6,6 @@ import { WordSuggester } from './src/suggester/WordSuggester';
 import { WordCompletionSuggest } from './src/editor/WordCompletionSuggest';
 import { ContextDetector } from './src/context/ContextDetector';
 import { CapitalizationService } from './src/editor/CapitalizationService';
-import * as path from 'path';
 
 interface AutocompletePluginSettings {
 	enabled: boolean;
@@ -43,12 +42,12 @@ export default class AutocompletePlugin extends Plugin {
 	private hasError = false;
 	
 	// Capitalization debouncing
-	private capitalizationTimeout: NodeJS.Timeout | null = null;
+	private capitalizationTimeout: ReturnType<typeof setTimeout> | null = null;
 	private readonly CAPITALIZATION_DELAY = 300; // ms
 	
 	// Active file management (hybrid approach)
 	private activeFilePath: string | null = null;
-	private activeFileIndexTimeout: NodeJS.Timeout | null = null;
+	private activeFileIndexTimeout: ReturnType<typeof setTimeout> | null = null;
 	private readonly ACTIVE_FILE_INDEX_DELAY = 3000; // 3 seconds
 
 	async onload() {
@@ -59,7 +58,8 @@ export default class AutocompletePlugin extends Plugin {
 		} catch (error) {
 			console.error('Failed to initialize autocomplete services:', error);
 			this.hasError = true;
-			new Notice('Autocomplete plugin failed to initialize. Check console for details.');
+			const msg = error instanceof Error ? error.message : String(error);
+			new Notice(`VaultSuggest failed to initialize: ${msg}`, 10000);
 			return;
 		}
 
@@ -99,10 +99,10 @@ export default class AutocompletePlugin extends Plugin {
 	 */
 	private async initializeServices(): Promise<void> {
 		// TODO: Get plugin data path
-		const dbPath = path.join(this.manifest.dir || '', 'autocomplete.db');
+		const dbPath = `${this.manifest.dir || ''}/autocomplete.db`;
 		
 		// Initialize database service
-		this.dbService = new DatabaseService(this.app, dbPath);
+		this.dbService = new DatabaseService(this.app, dbPath, this.manifest.dir || '');
 		await this.dbService.initialize();
 
 		// Initialize tokenizer

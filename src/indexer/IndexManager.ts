@@ -28,7 +28,7 @@ export class IndexManager {
 	private tokenizer: Tokenizer;
 	private isIndexing = false;
 	private indexQueue: Set<string> = new Set();
-	private queueTimer: NodeJS.Timeout | null = null;
+	private queueTimer: ReturnType<typeof setTimeout> | null = null;
 	private onQueueProcessed?: () => Promise<void>;
 
 	constructor(app: App, dbService: DatabaseService, tokenizer: Tokenizer) {

@@ -392,7 +392,7 @@ describe('DatabaseService', () => {
 		} as any;
 
 		// Create service
-		dbService = new DatabaseService(mockApp, '.obsidian/plugins/autocomplete/test.db');
+		dbService = new DatabaseService(mockApp, '.obsidian/plugins/autocomplete/test.db', '.obsidian/plugins/autocomplete');
 	});
 
 	afterEach(async () => {
@@ -679,7 +679,7 @@ describe('DatabaseService', () => {
 		});
 
 		it('should handle close when not initialized', async () => {
-			const freshService = new DatabaseService(mockApp, 'test.db');
+			const freshService = new DatabaseService(mockApp, 'test.db', '');
 			await expect(freshService.close()).resolves.not.toThrow();
 		});
 	});

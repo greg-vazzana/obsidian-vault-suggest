@@ -36,6 +36,7 @@ echo "Copying plugin files..."
 cp "$DIST_DIR/main.js" "$PLUGIN_DIR/"
 cp "$DIST_DIR/manifest.json" "$PLUGIN_DIR/"
 cp "$DIST_DIR/styles.css" "$PLUGIN_DIR/"
+cp "$DIST_DIR/sql-wasm.wasm" "$PLUGIN_DIR/"
 
 echo "✓ Plugin deployed successfully to $PLUGIN_DIR"
 echo ""
